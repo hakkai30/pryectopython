@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+    <title>Consulta de países por variable</title>
+</head>
+<body>
+    <h1>TASCA 2</h1>
+    <h2>Filtra países por variable</h2>
+    <!-- Formulario para seleccionar variable y rango -->
+    <form method="post">
+        <label for="variable">Variable</label>
+        <select name="variable">
+            {% for v in variables %}
+                <option value="{{ v }}" {% if variable_selected == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select><br>
+        <label for="min">Valor mínimo</label>
+        <input type="number" name="min" step="any" value="{{ min_value or '' }}"><br>
+        <label for="max">Valor máximo</label>
+        <input type="number" name="max" step="any" value="{{ max_value or '' }}"><br>
+        <button type="submit">Buscar</button>
+    </form>
+    <!-- Si hay un error, lo mostramos en rojo -->
+    {% if error %}
+        <p style="color:red">{{ error }}</p>
+    {% endif %}
+    <!-- Si hay resultados, los listamos -->
+    {% if results is not none %}
+        <h2>Países encontrados</h2>
+        <ul>
+            {% for r in results %}
+                <li>{{ r }}</li>
+            {% endfor %}
+        </ul>
+        <!-- Si no hay países que cumplan -->
+        {% if not results %}
+            <p>No se encontraron países para ese rango.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>
+

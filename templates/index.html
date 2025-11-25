@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+    <title>Datos de Países</title>
+</head>
+<body>
+    <h1>TASCA 1</h1>
+    <h2>Selecciona un país</h2>
+    <!-- Formulario para seleccionar un país del desplegable -->
+    <form method="post">
+        <select name="country">
+            <!-- Recorremos la lista de países y los mostramos como opciones -->
+            {% for c in countries %}
+                <option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Ver datos</button>
+    </form>
+    <!-- Si hay datos de un país seleccionado, los mostramos en una lista -->
+    {% if country_data %}
+        <h2>Datos de {{ country_data['Country'] }}</h2>
+        <ul>
+            {% for key, value in country_data.items() %}
+                <li><strong>{{ key }}:</strong> {{ value }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>
