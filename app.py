@@ -3,36 +3,33 @@ import csv
 
 app = Flask(__name__)
 
-DATA_FILE = 'world-data-2023-CLEAN.csv'  # Nombre del archivo CSV con los datos
+DATA_FILE = 'world-data-2023-CLEAN.csv'
 
-# Función para cargar datos del CSV como una lista de diccionarios
+# Función para cargar datos del CSV como una lista de diccionarios (sin DictReader)
 def load_data():
     with open(DATA_FILE, encoding='utf-8') as f:
-        reader = csv.DictReader(f)
-        data = [row for row in reader]
+        reader = csv.reader(f)
+        headers = next(reader)  # La primera fila son los encabezados
+        data = [dict(zip(headers, row)) for row in reader]
     return data
 
-data = load_data()  # Cargamos globalmente los datos
+data = load_data()
 
-# Variables disponibles para filtrar en la segunda página
 VARIABLES = {
-    'GDP': 'GDP',  # PIB
+    'GDP': 'GDP',                # PIB
     'Population': 'Population',  # Población
     'Life expectancy': 'Life expectancy',  # Esperanza de vida
-    'Land AreaKm2': 'Land AreaKm2'  # Superficie en km2
+    'Land AreaKm2': 'Land AreaKm2'        # Superficie en km2
 }
 
-# Ruta de la página principal
 @app.route('/', methods=['GET', 'POST'])
 def index():
-    country_names = sorted({row['Country'] for row in data})  # Lista ordenada de países
+    country_names = sorted({row['Country'] for row in data})
     selected_country = None
     country_data = None
 
     if request.method == 'POST':
-        # Recogemos país seleccionado del formulario
         selected_country = request.form.get('country')
-        # Buscamos los datos del país seleccionado
         for row in data:
             if row['Country'] == selected_country:
                 country_data = row
@@ -45,7 +42,6 @@ def index():
         country_data=country_data
     )
 
-# Ruta para la página de consulta por variable y rango
 @app.route('/query', methods=['GET', 'POST'])
 def query():
     results = None
@@ -53,7 +49,6 @@ def query():
     variable_selected = min_value = max_value = None
 
     if request.method == 'POST':
-        # Recogemos la variable y los valores del rango del formulario
         variable_selected = request.form.get('variable')
         try:
             min_value = float(request.form.get('min'))
@@ -61,15 +56,13 @@ def query():
             if min_value > max_value:
                 error = "El valor mínimo no puede ser mayor que el máximo."
             else:
-                # Filtramos países cuyos valores estén dentro del rango indicado
                 filtered = [
                     row['Country'] for row in data
-                    if row[VARIABLES[variable_selected]]
-                    and min_value <= safe_float(row[VARIABLES[variable_selected]]) <= max_value
+                    if row.get(VARIABLES[variable_selected])
+                    and min_value <= safe_float(row.get(VARIABLES[variable_selected])) <= max_value
                 ]
                 results = filtered
         except Exception:
-            # Si ocurre algún problema (por ejemplo, valores vacíos o no numéricos)
             error = "Introduce valores numéricos válidos."
 
     return render_template(
@@ -91,3 +84,4 @@ def safe_float(val):
 
 if __name__ == '__main__':
     app.run(debug=True)
+
